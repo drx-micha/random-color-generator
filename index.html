@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <title>Farbpalette – Pro</title>
+
+    <!-- Tailwind (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      // Tailwind theme: tiefes Dark + dezente Glows
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              // neutrales, nicht-blaues Dark
+              night: {
+                900: '#0b0f14',
+                800: '#0e141b',
+                700: '#121923',
+                600: '#15202b'
+              }
+            },
+            boxShadow: {
+              soft: '0 8px 30px rgba(0,0,0,.45)',
+              ring: '0 0 0 1px rgba(148,163,184,.25), 0 8px 30px rgba(0,0,0,.4)',
+              glow: '0 0 0 1px rgba(56,189,248,.25), 0 10px 40px rgba(56,189,248,.08)'
+            },
+            backdropBlur: { xs: '2px' },
+            borderRadius: { xl2: '1.25rem' }
+          }
+        }
+      };
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+      :root { --radius: 14px; }
+      html, body { height: 100%; }
+      body {
+        font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      }
+      /* dezent: weniger Noise, mehr Eleganz */
+      body::before{
+        content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+        background:
+          radial-gradient(1200px 600px at 20% -10%, rgba(16,32,43,.55), transparent 60%),
+          radial-gradient(1000px 520px at 85% 110%, rgba(7,26,36,.55), transparent 60%),
+          linear-gradient(#0b0f14, #0b0f14);
+      }
+      body::after{
+        content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+        background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1.2px);
+        background-size: 6px 6px; opacity:.6; mix-blend-mode: soft-light;
+      }
+      .fade-in { animation: fade-in 140ms ease-out forwards; }
+      @keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+      @media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
+      /* Early paint: system theme respektieren (vor JS) */
+    </style>
+
+    <script>
+      // Theme vor erstem Paint setzen (vermeidet Flash)
+      (function () {
+        try {
+          const saved = localStorage.getItem('palette.state.v2');
+          const theme = saved ? JSON.parse(saved).theme : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+        } catch {}
+      })();
+    </script>
+  </head>
+
+  <body class="bg-night-900 text-slate-200 min-h-screen selection:bg-cyan-400/25">
+    <div class="max-w-6xl mx-auto p-4 md:p-8">
+      <!-- Topbar -->
+      <header
+        class="sticky top-3 z-20 mb-6 rounded-xl2 border border-slate-800/70 bg-night-800/65 backdrop-blur-xs shadow-ring">
+        <div class="px-4 md:px-6 py-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div class="flex items-center gap-3">
+            <div class="size-8 rounded-xl bg-cyan-400/15 border border-cyan-300/20 grid place-items-center shadow-glow">
+              <i data-lucide="palette" class="w-4 h-4 text-cyan-300"></i>
+            </div>
+            <div>
+              <h1 class="text-lg md:text-xl font-semibold leading-tight">Farbpalette – Pro</h1>
+              <p class="text-slate-400 text-sm">Randomize, lock, pick & copy. <span class="hidden sm:inline">Leertaste = neue Farben.</span></p>
+            </div>
+          </div>
+
+          <nav class="flex flex-wrap items-center gap-2">
+            <button id="btn-random" class="btn">
+              <i data-lucide="dice-6" class="w-4 h-4"></i><span>Neue Farben</span>
+            </button>
+
+            <div class="sep"></div>
+
+            <button id="btn-minus" class="btn-sub">
+              <i data-lucide="minus" class="w-4 h-4"></i><span>-1</span>
+            </button>
+            <button id="btn-plus" class="btn-sub">
+              <i data-lucide="plus" class="w-4 h-4"></i><span>+1</span>
+            </button>
+
+            <div class="sep"></div>
+
+            <button id="btn-export" class="btn-sub">
+              <i data-lucide="download" class="w-4 h-4"></i><span>Export</span>
+            </button>
+            <label class="btn-sub cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i><span>Import</span>
+              <input id="file-import" type="file" accept="application/json" class="hidden" />
+            </label>
+            <button id="btn-cssvars" class="btn-sub">
+              <i data-lucide="copy" class="w-4 h-4"></i><span>CSS&nbsp;Vars</span>
+            </button>
+
+            <div class="sep"></div>
+
+            <button id="btn-theme" class="btn-sub">
+              <i data-lucide="moon" class="w-4 h-4"></i><span>Theme</span>
+            </button>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Grid -->
+      <main>
+        <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"></div>
+      </main>
+
+      <footer class="mt-8 text-sm text-slate-500">
+        <p>Tipps: Klick auf HEX zum Bearbeiten. 🎯 Pipette nutzt den Browser-Eyedropper (wo unterstützt). Kontrast-Badge zeigt WCAG-Level.</p>
+      </footer>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toasts" class="fixed bottom-4 left-0 right-0 pointer-events-none flex justify-center z-50"></div>
+
+    <!-- Buttons Styles (utility classes via Tailwind) -->
+    <style>
+      .btn {
+        @apply inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-night-700/80 hover:bg-night-600/80 active:scale-[.98] border border-slate-800/70 shadow-ring transition;
+      }
+      .btn-sub {
+        @apply inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-night-700/70 hover:bg-night-600/70 active:scale-[.98] border border-slate-800/70 shadow-soft transition;
+      }
+      .sep { @apply hidden md:block w-px h-6 bg-slate-700/50 mx-1; }
+      .card { @apply relative rounded-[var(--radius)] overflow-hidden border border-slate-800/70 bg-night-800/55 shadow-soft; }
+      .control { @apply inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-black/30 hover:bg-black/40 focus:outline-none focus:ring-2 focus:ring-cyan-400/40; }
+      .kbd {
+        @apply px-1.5 py-0.5 rounded border border-slate-600/50 text-slate-300 text-[11px];
+      }
+    </style>
+
+    <script>
+      // icons pre-init
+      document.addEventListener('DOMContentLoaded', () => window.lucide && lucide.createIcons());
+    </script>
+    <script src="./script.js"></script>
+  </body>
+</html>
